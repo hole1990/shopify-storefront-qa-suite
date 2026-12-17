@@ -1,50 +1,55 @@
 import { test, expect } from '@playwright/test';
+import { LoginPage } from '../../pages/LoginPage';
+import { CatalogPage } from '../../pages/CatalogPage';
+import { CartPage } from '../../pages/CartPage';
 
-const STOREFRONT_URL = 'https://www.saucedemo.com';
+test.describe('Storefront UI Smoke Tests (POM)', () => {
+  let loginPage: LoginPage;
+  let catalogPage: CatalogPage;
+  let cartPage: CartPage;
 
-test.describe('Storefront UI Smoke Tests', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto(STOREFRONT_URL);
+    loginPage = new LoginPage(page);
+    catalogPage = new CatalogPage(page);
+    cartPage = new CartPage(page);
+    await loginPage.goto();
   });
 
   test('logs in as standard user and loads product catalog', async ({ page }) => {
-    await page.getByPlaceholder('Username').fill('standard_user');
-    await page.getByPlaceholder('Password').fill('secret_sauce');
-    await page.getByRole('button', { name: 'Login' }).click();
+    await loginPage.login('standard_user', 'secret_sauce');
 
     await expect(page).toHaveURL(/inventory\.html/);
-    await expect(page.getByText('Products')).toBeVisible();
-
-    const inventoryItems = page.locator('[data-test="inventory-item"]');
-    await expect(inventoryItems).toHaveCount(6);
+    await expect(catalogPage.heading).toBeVisible();
+    await expect(catalogPage.inventoryItems).toHaveCount(6);
   });
 
-  test('sorts catalog products by price from low to high', async ({ page }) => {
-    await page.getByPlaceholder('Username').fill('standard_user');
-    await page.getByPlaceholder('Password').fill('secret_sauce');
-    await page.getByRole('button', { name: 'Login' }).click();
+  test('sorts catalog products by price from low to high', async () => {
+    await loginPage.login('standard_user', 'secret_sauce');
+    await catalogPage.sortBy('lohi');
 
-    const sortDropdown = page.locator('[data-test="product-sort-container"]');
-    await sortDropdown.selectOption('lohi');
-
-    const itemPrices = page.locator('[data-test="inventory-item-price"]');
-    const firstPriceText = await itemPrices.first().innerText();
-    const lastPriceText = await itemPrices.last().innerText();
-
-    const firstPrice = Number(firstPriceText.replace('$', ''));
-    const lastPrice = Number(lastPriceText.replace('$', ''));
-
-    expect(firstPrice).toBeLessThan(lastPrice);
-    expect(firstPrice).toBe(7.99);
+    const { first, last } = await catalogPage.getFirstAndLastPrices();
+    expect(first).toBeLessThan(last);
+    expect(first).toBe(7.99);
   });
 
-  test('displays error banner for locked-out storefront user', async ({ page }) => {
-    await page.getByPlaceholder('Username').fill('locked_out_user');
-    await page.getByPlaceholder('Password').fill('secret_sauce');
-    await page.getByRole('button', { name: 'Login' }).click();
+  test('adds product to cart and verifies item in cart page', async ({ page }) => {
+    await loginPage.login('standard_user', 'secret_sauce');
+    await catalogPage.addProductToCartByName('Sauce Labs Backpack');
 
-    const errorBanner = page.locator('[data-test="error"]');
-    await expect(errorBanner).toBeVisible();
-    await expect(errorBanner).toContainText('Sorry, this user has been locked out.');
+    await expect(catalogPage.cartBadge).toHaveText('1');
+    await catalogPage.openCart();
+
+    await expect(page).toHaveURL(/cart\.html/);
+    await expect(cartPage.cartItems).toHaveCount(1);
+    await expect(cartPage.cartItems.first()).toContainText('Sauce Labs Backpack');
+  });
+
+  test('displays error banner for locked-out storefront user', async () => {
+    await loginPage.login('locked_out_user', 'secret_sauce');
+
+    await expect(loginPage.errorBanner).toBeVisible();
+    await expect(loginPage.errorBanner).toContainText(
+      'Sorry, this user has been locked out.'
+    );
   });
 });
