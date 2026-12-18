@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { LoginPage } from '../../pages/LoginPage';
 import { CatalogPage } from '../../pages/CatalogPage';
 
-test.describe('Storefront WCAG 2.2 A/AA Accessibility Scans', () => {
+test.describe('Storefront WCAG 2.2 A/AA Accessibility Scans', { tag: '@a11y' }, () => {
   test('login page scan attaches violations report and checks critical WCAG rules', async ({ page }, testInfo) => {
     const loginPage = new LoginPage(page);
     await loginPage.goto();

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const API_BASE_URL = 'https://dummyjson.com';
 
-test.describe('Storefront Products REST API Validation', () => {
+test.describe('Storefront Products REST API Validation', { tag: '@api' }, () => {
   test('GET /products returns HTTP 200 and valid product contract', async ({ request }) => {
     const response = await request.get(`${API_BASE_URL}/products?limit=5`);
 

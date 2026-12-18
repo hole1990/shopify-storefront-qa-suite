@@ -4,7 +4,7 @@ import { CatalogPage } from '../../pages/CatalogPage';
 import { CartPage } from '../../pages/CartPage';
 import { CheckoutPage } from '../../pages/CheckoutPage';
 
-test.describe('End-to-End Storefront Checkout Flow', () => {
+test.describe('End-to-End Storefront Checkout Flow', { tag: ['@e2e', '@critical'] }, () => {
   test('completes full multi-item purchase and verifies tax + total math', async ({ page }) => {
     const loginPage = new LoginPage(page);
     const catalogPage = new CatalogPage(page);

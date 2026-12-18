@@ -3,7 +3,7 @@ import { LoginPage } from '../../pages/LoginPage';
 import { CatalogPage } from '../../pages/CatalogPage';
 import { CartPage } from '../../pages/CartPage';
 
-test.describe('Storefront UI Smoke Tests (POM)', () => {
+test.describe('Storefront UI Smoke Tests (POM)', { tag: '@smoke' }, () => {
   let loginPage: LoginPage;
   let catalogPage: CatalogPage;
   let cartPage: CartPage;
